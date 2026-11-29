@@ -1,0 +1,29 @@
+# Python
+.components/__pycache__/
+.data/__pycache__/
+.pages/__pycache__/
+.utils/__pycache__/
+.views/__pycache__/
+__pycache__/
+
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+
+# Secrets
+.streamlit/secrets.toml
+.streamlit/secrets.toml.example
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Streamlit
+.streamlit/secrets.toml
+
+sandbox/

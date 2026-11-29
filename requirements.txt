@@ -1,0 +1,13 @@
+# Streamlit Cloud deployment dependencies (streamlit/ repo root).
+# Secrets are configured in the Streamlit Cloud dashboard, not committed.
+# Direct dependencies are pinned exactly so redeploys cannot drift to a new
+# Streamlit minor/major. utils/theme.py targets Streamlit's internal
+# data-testid selectors, so re-verify them before changing the pin.
+streamlit==1.67.0
+pandas==3.1.1
+pyarrow==26.0.1
+numpy==2.4.6
+boto3==1.44.12
+rapidfuzz==3.14.6
+tzdata==2026.6
+pillow==13.0.0

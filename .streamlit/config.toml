@@ -1,0 +1,11 @@
+[client]
+# Never render stack traces or exception details in the browser.
+showErrorDetails = "none"
+
+[theme]
+base = "dark"
+primaryColor = "#ff9000"
+backgroundColor = "#0a0a10"
+secondaryBackgroundColor = "#15151f"
+textColor = "#f0f0f5"
+font = "sans serif"
