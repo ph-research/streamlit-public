@@ -44,11 +44,11 @@ COLORS = {
 
 @lru_cache(maxsize=1)
 def _ai_icon_uri() -> str:
-    """Return the ph icon as a centered, square data URI.
+    """Return the ph icon as a square data URI.
 
-    The source PNG has asymmetric transparent padding (content sits left of
-    center), which makes ``background-size: cover`` look off-center. Crop to
-    the visible pixels, then re-center on a square canvas with a small margin.
+    ``assets/phicon.png`` is centered now. This still crops to the visible
+    pixels and re-centers on a square canvas, so a future export with uneven
+    transparent padding cannot make the avatar look off-center.
     """
     try:
         raw = (_ASSETS_DIR / "phicon.png").read_bytes()
