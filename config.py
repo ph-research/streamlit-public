@@ -130,16 +130,19 @@ TRENDS_EXPORT_KEYS = {
     "NHL": "data/nhl/streamlit/trends.ndjson",
 }
 
-# Player split engine (NBA only for now). One row per player/market/split.
+# Player split engine (NBA and NFL; NHL added with Tier 3). One row per
+# player/market/split.
 SPLITS_EXPORT_KEYS = {
     "NBA": "data/nba/streamlit/splits.ndjson",
     "NFL": "data/nfl/streamlit/splits.ndjson",
+    "NHL": "data/nhl/streamlit/splits.ndjson",
 }
 
 # Slate screener: one flat row per player/market on today's slate.
 EXPLORE_EXPORT_KEYS = {
     "NBA": "data/nba/streamlit/explore.ndjson",
     "NFL": "data/nfl/streamlit/explore.ndjson",
+    "NHL": "data/nhl/streamlit/explore.ndjson",
 }
 
 NEWS_PARSED_PREFIXES = list(

@@ -33,6 +33,12 @@ BASE_SORTS: dict[str, tuple[str, bool]] = {
 EXTRA_SORTS: dict[str, tuple[str, bool]] = {
     "Minutes gap · needed vs L5": ("minutes_gap", True),
     "Usage · high to low": ("usage_pct", False),
+    "TOI gap · needed vs L5": ("toi_for_line", True),
+    "TOI · high to low": ("toi_l5", False),
+    "PP TOI · high to low": ("pp_toi", False),
+    "SAT % · high to low": ("sat_pct", False),
+    "SH % · high to low": ("sh_pct", False),
+    "QS % · high to low": ("qs_pct", False),
     "Snap share · high to low": ("snap_pct_l5", False),
     "Expected TD · high to low": ("exp_td_pg", False),
     "Separation · high to low": ("separation", False),
@@ -84,6 +90,16 @@ def _display_frame(view: pd.DataFrame) -> pd.DataFrame:
 
     if "per36" in view.columns:
         data["P/36"] = view["per36"]
+    if "per60" in view.columns:
+        data["P/60"] = view["per60"]
+    if "pp_toi" in view.columns:
+        data["PP TOI"] = view["pp_toi"]
+    if "sat_pct" in view.columns:
+        data["SAT %"] = view["sat_pct"]
+    if "sh_pct" in view.columns:
+        data["SH %"] = view["sh_pct"]
+    if "qs_pct" in view.columns:
+        data["QS %"] = view["qs_pct"]
     if "usage_pct" in view.columns:
         data["USG %"] = view["usage_pct"]
     if "normal_over_prob" in view.columns:
@@ -92,6 +108,10 @@ def _display_frame(view: pd.DataFrame) -> pd.DataFrame:
         data["Min L5"] = view["min_l5"]
     if "minutes_for_line" in view.columns:
         data["Need"] = view["minutes_for_line"]
+    if "toi_l5" in view.columns:
+        data["TOI L5"] = view["toi_l5"]
+    if "toi_for_line" in view.columns:
+        data["TOI need"] = view["toi_for_line"]
 
     if "snap_pct_l5" in view.columns:
         data["Snap %"] = view["snap_pct_l5"] * 100
@@ -135,10 +155,17 @@ def _table_config(columns: list[str]) -> dict:
         "L10": st.column_config.NumberColumn(format="%.1f"),
         "Trend": st.column_config.NumberColumn(format="%+.2f"),
         "P/36": st.column_config.NumberColumn(format="%.1f"),
+        "P/60": st.column_config.NumberColumn(format="%.1f"),
+        "PP TOI": st.column_config.NumberColumn(format="%.1f"),
+        "SAT %": st.column_config.NumberColumn(format="%.1f%%"),
+        "SH %": st.column_config.NumberColumn(format="%.1f%%"),
+        "QS %": st.column_config.NumberColumn(format="%.0f%%"),
         "USG %": st.column_config.NumberColumn(format="%.1f%%"),
         "Model %": st.column_config.NumberColumn(format="%.0f%%"),
         "Min L5": st.column_config.NumberColumn(format="%.1f"),
         "Need": st.column_config.NumberColumn(format="%.1f"),
+        "TOI L5": st.column_config.NumberColumn(format="%.1f"),
+        "TOI need": st.column_config.NumberColumn(format="%.1f"),
         "Snap %": st.column_config.NumberColumn(format="%.0f%%"),
         "xTD": st.column_config.NumberColumn(format="%.2f"),
         "TD %": st.column_config.NumberColumn(format="%.0f%%"),

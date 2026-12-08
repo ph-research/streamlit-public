@@ -1026,13 +1026,18 @@ def _context_metrics(
     pos = safe_str(row.get("dvp_pos")).upper()
     allowed = coerce_float(row.get("dvp_allowed_pg"))
     if allowed is not None:
-        matchup.append(
-            _stat(
-                f"Allows to {html.escape(pos)}" if pos else "Allows to position",
-                fmt(allowed),
-                "per game",
+        # Goalie saves scale with the opponent's shot volume, not with what a
+        # position group is "allowed", so label that matchup separately.
+        if safe_str(row.get("market")).lower() in ("total_saves", "goalie_saves"):
+            matchup.append(_stat("Opponent shots", fmt(allowed), "per game"))
+        else:
+            matchup.append(
+                _stat(
+                    f"Allows to {html.escape(pos)}" if pos else "Allows to position",
+                    fmt(allowed),
+                    "per game",
+                )
             )
-        )
 
     cov_ypt = coerce_float(row.get("cov_yds_per_target"))
     if cov_ypt is not None:
