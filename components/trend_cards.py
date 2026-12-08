@@ -4,6 +4,7 @@ import streamlit as st
 
 from components.prop_card import _metric as _prop_metric, _recent_chart_l5
 from utils.formatting import as_list, coerce_float, fmt, safe_str, signed
+from utils.player_card import request_player_card
 from utils.theme import ACCENT, DANGER, MUTED, icon_markdown
 
 
@@ -348,3 +349,15 @@ def render_trend_card(row, category: str) -> None:
     with st.container(key=expander_key, gap=None):
         with st.expander(f"{icon_markdown('chart-simple.svg')} Expand"):
             st.markdown(_trend_detail(row, category), unsafe_allow_html=True)
+            on_slate = str(row.get("is_on_slate")).lower() in ("true", "1", "yes")
+            if on_slate and st.button(
+                "Open full player card",
+                key=f"trend_full_{expander_key}",
+                use_container_width=True,
+            ):
+                request_player_card(
+                    safe_str(row.get("sport")) or "NBA",
+                    row.get("player_id"),
+                    row.get("game_id"),
+                    row.get("market"),
+                )

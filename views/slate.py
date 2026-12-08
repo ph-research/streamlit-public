@@ -8,6 +8,7 @@ from config import LLM_NEWS_SPORTS, SPORTS
 from data.loaders import load_schedule, load_trends
 from utils.errors import log_exception
 from utils.theme import ACCENT, DIM, TEXT, inject_theme
+from views import explore
 
 
 def _header() -> None:
@@ -207,16 +208,18 @@ def render() -> None:
         sport = default_sport
     st.session_state["selected_sport"] = sport
 
-    labels = ["Slate", "Trends"]
+    labels = ["Slate", "Trends", "Screen"]
     # NBA/NFL use Telegram + AI; NHL is AI-only until a channel is added.
     if sport.upper() in LLM_NEWS_SPORTS:
         labels.append("News")
 
-    slate_tab, trends_tab, *extra_tabs = st.tabs(labels)
+    slate_tab, trends_tab, screen_tab, *extra_tabs = st.tabs(labels)
     with slate_tab:
         _render_slate(sport)
     with trends_tab:
         _render_trends(sport)
+    with screen_tab:
+        explore.render(sport)
     if extra_tabs:
         with extra_tabs[0]:
             _section_header(f"{sport} Intel Feed")

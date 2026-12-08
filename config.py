@@ -62,6 +62,13 @@ PROP_MARKETS = {
         ("player_threes", "Threes"),
         ("player_points_assists", "Pts + Ast"),
         ("player_points_rebounds", "Pts + Reb"),
+        ("player_points_rebounds_assists", "Pts + Reb + Ast"),
+        ("player_rebounds_assists", "Reb + Ast"),
+        ("player_steals", "Steals"),
+        ("player_blocks", "Blocks"),
+        ("player_turnovers", "Turnovers"),
+        ("player_blocks_steals", "Blk + Stl"),
+        ("player_double_double", "Double-Double"),
     ],
     "NFL": [
         ("player_pass_yds", "Pass Yds"),
@@ -70,6 +77,11 @@ PROP_MARKETS = {
         ("player_pass_tds", "Pass TDs"),
         ("player_rush_reception_yds", "Rush + Rec Yds"),
         ("player_anytime_td", "Anytime TD"),
+        ("player_receptions", "Receptions"),
+        ("player_rush_attempts", "Rush Att"),
+        ("player_pass_attempts", "Pass Att"),
+        ("player_pass_completions", "Completions"),
+        ("player_pass_interceptions", "INTs"),
     ],
     "NHL": [
         ("shots_on_goal", "Shots on Goal"),
@@ -116,6 +128,18 @@ TRENDS_EXPORT_KEYS = {
     "NBA": "data/nba/streamlit/trends.ndjson",
     "NFL": "data/nfl/streamlit/trends.ndjson",
     "NHL": "data/nhl/streamlit/trends.ndjson",
+}
+
+# Player split engine (NBA only for now). One row per player/market/split.
+SPLITS_EXPORT_KEYS = {
+    "NBA": "data/nba/streamlit/splits.ndjson",
+    "NFL": "data/nfl/streamlit/splits.ndjson",
+}
+
+# Slate screener: one flat row per player/market on today's slate.
+EXPLORE_EXPORT_KEYS = {
+    "NBA": "data/nba/streamlit/explore.ndjson",
+    "NFL": "data/nfl/streamlit/explore.ndjson",
 }
 
 NEWS_PARSED_PREFIXES = list(

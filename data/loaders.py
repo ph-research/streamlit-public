@@ -7,6 +7,7 @@ import streamlit as st
 from botocore.exceptions import ClientError
 
 from config import (
+    EXPLORE_EXPORT_KEYS,
     GAME_LINES_EXPORT_KEYS,
     KALSHI_GAME_EXPORT_KEYS,
     LLM_NARRATIVES_PREFIX,
@@ -19,6 +20,7 @@ from config import (
     SCHEDULE_EXPORT_KEYS,
     SEARCH_EXPORT_KEYS,
     SPORTS,
+    SPLITS_EXPORT_KEYS,
     TRENDS_EXPORT_KEYS,
 )
 from data.s3_client import (
@@ -230,7 +232,14 @@ def load_props(sport: str, market: str) -> pd.DataFrame:
     if key is None:
         raise ValueError(f"No prop export configured for {sport}/{market}")
 
-    df = read_ndjson_from_s3(key, dtype={"game_id": str, "player_id": str})
+    try:
+        df = read_ndjson_from_s3(key, dtype={"game_id": str, "player_id": str})
+    except ClientError as exc:
+        code = exc.response.get("Error", {}).get("Code", "")
+        if code in ("NoSuchKey", "404", "NotFound"):
+            return pd.DataFrame()
+        raise
+
     if df.empty:
         return df
 
@@ -277,6 +286,167 @@ def load_trends(sport: str) -> pd.DataFrame:
         "over_hits",
         "under_hits",
         "pushes",
+    ):
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    return df
+
+
+@st.cache_data(ttl=60)
+def load_splits(sport: str) -> pd.DataFrame:
+    """Read a sport's player split export from S3.
+
+    Returns an empty frame when the sport has no split export yet, so the
+    prop card can call this unconditionally.
+    """
+    key = SPLITS_EXPORT_KEYS.get(sport)
+    if key is None:
+        return pd.DataFrame()
+
+    try:
+        df = read_ndjson_from_s3(key, dtype={"player_id": str})
+    except ClientError as exc:
+        code = exc.response.get("Error", {}).get("Code", "")
+        if code in ("NoSuchKey", "404", "NotFound"):
+            return pd.DataFrame()
+        raise
+
+    if df.empty:
+        return df
+
+    if "player_id" in df.columns:
+        df["player_id"] = df["player_id"].astype(str)
+
+    for col in (
+        "split_order",
+        "n_games",
+        "avg_value",
+        "median_value",
+        "low_value",
+        "high_value",
+    ):
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    return df
+
+
+@st.cache_data(ttl=60)
+def load_explore(sport: str) -> pd.DataFrame:
+    """Read a sport's slate screener export from S3.
+
+    One row per player/market. Returns an empty frame when the sport has no
+    screener export yet.
+    """
+    key = EXPLORE_EXPORT_KEYS.get(sport)
+    if key is None:
+        return pd.DataFrame()
+
+    try:
+        df = read_ndjson_from_s3(key, dtype={"player_id": str, "game_id": str})
+    except ClientError as exc:
+        code = exc.response.get("Error", {}).get("Code", "")
+        if code in ("NoSuchKey", "404", "NotFound"):
+            return pd.DataFrame()
+        raise
+
+    if df.empty:
+        return df
+
+    for col in ("player_id", "game_id"):
+        if col in df.columns:
+            df[col] = df[col].astype(str)
+
+    for col in (
+        "line",
+        "over_best_line",
+        "over_best_odds",
+        "under_best_line",
+        "under_best_odds",
+        "total_books",
+        "book_over_prob",
+        "book_under_prob",
+        "season_avg",
+        "l5_avg",
+        "l10_avg",
+        "trend",
+        "season_std",
+        "median_value",
+        "p10_value",
+        "p90_value",
+        "avg_margin",
+        "value_mean",
+        "value_std",
+        "per36",
+        "per100",
+        "usage_pct",
+        "n_season",
+        "over_season",
+        "over_hits_season",
+        "decided_season",
+        "hit_rate",
+        "hit_rate_l20",
+        "over_hits_l20",
+        "decided_l20",
+        "decided_l5",
+        "decided_l10",
+        "empirical_over_prob",
+        "normal_over_prob",
+        "n_l5",
+        "over_l5",
+        "n_l10",
+        "over_l10",
+        "hit_rate_l5",
+        "hit_rate_l10",
+        "form_z",
+        "line_gap_z",
+        "min_l5",
+        "min_l10",
+        "min_season",
+        "min_std_l10",
+        "minutes_for_line",
+        "dvp_rank",
+        "dvp_teams",
+        "dvp_allowed_pg",
+        "dvp_allowed_l5",
+        "game_spread",
+        "game_total",
+        "proj_possessions",
+        "model_total",
+        "total_edge",
+        "kalshi_edge_over",
+        "kalshi_edge_under",
+        # NFL context columns
+        "snap_pg",
+        "snap_pct_pg",
+        "snap_pct_l5",
+        "snap_pct_l10",
+        "snap_pct_std_l10",
+        "snaps_for_line",
+        "opps_for_line",
+        "stat_per_snap",
+        "stat_per_opp",
+        "exp_td_pg",
+        "actual_tds",
+        "td_prob",
+        "rz_touches_pg",
+        "rz_share",
+        "inside10_touches_pg",
+        "gl_touches",
+        "separation",
+        "cushion",
+        "air_yards_share",
+        "yac_above_exp",
+        "cov_yds_per_target",
+        "cov_passer_rating",
+        "cov_targets_pg",
+        "cov_rank",
+        "blitz_rate",
+        "avg_pass_rushers",
+        "avg_defense_box",
+        "heavy_box_rate",
+        "team_implied",
     ):
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")

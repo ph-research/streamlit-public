@@ -2,8 +2,9 @@ import html
 
 import streamlit as st
 
-from utils.formatting import as_list, coerce_float, fmt, safe_str
+from utils.formatting import as_list, coerce_float, fmt, safe_str, signed
 from utils.teams import logo_url, team_color
+from utils.theme import ACCENT, DANGER, MUTED
 
 
 def _mix_hex(color: str, other: str, weight: float) -> str:
@@ -173,6 +174,69 @@ def _form_tile(sport: str, team: str, pts, opp_pts, wins, games, tone: str) -> s
     )
 
 
+def _tile(label: str, value: str, sub: str = "", color: str = "") -> str:
+    value_style = f' style="color:{color};"' if color else ""
+    sub_html = f'<div class="ph-prop-metric-sub">{html.escape(sub)}</div>' if sub else ""
+    return (
+        '<div class="ph-prop-metric">'
+        f'<div class="ph-prop-metric-value"{value_style}>{html.escape(value)}</div>'
+        f'<div class="ph-prop-metric-label">{html.escape(label)}</div>'
+        + sub_html
+        + "</div>"
+    )
+
+
+def _script_panel(row) -> str:
+    """Pace, model total and blowout risk from feature_team_pace."""
+    pace = coerce_float(row.get("proj_possessions"))
+    model_total = coerce_float(row.get("model_total"))
+    market_total = coerce_float(row.get("market_total"))
+    edge = coerce_float(row.get("total_edge"))
+    spread = coerce_float(row.get("spread_line"))
+    risk = safe_str(row.get("blowout_risk")).upper()
+    note = safe_str(row.get("blowout_note"))
+
+    # NBA-only for now: the pace/rating model needs possessions, which the
+    # other sports' matchup exports do not carry yet.
+    if pace is None and model_total is None:
+        return ""
+
+    cells = []
+    if pace is not None:
+        cells.append(_tile("Proj possessions", f"{pace:.1f}"))
+    if model_total is not None:
+        cells.append(_tile("Model total", f"{model_total:.1f}"))
+    if market_total is not None:
+        cells.append(_tile("Market total", f"{market_total:.1f}"))
+    if edge is not None:
+        color = ACCENT if edge >= 2 else DANGER if edge <= -2 else MUTED
+        cells.append(_tile("Total edge", signed(edge, 1), "model − market", color))
+    if spread is not None:
+        cells.append(
+            _tile(
+                "Spread",
+                signed(spread, 1),
+                f"blowout {risk.lower()}" if risk else "game script",
+                DANGER if risk == "HIGH" else "",
+            )
+        )
+
+    if not cells:
+        return ""
+
+    head = '<div class="ph-script-head"><span class="ph-script-title">Game script</span>'
+    if note:
+        head += f'<span class="ph-script-note">{html.escape(note)}</span>'
+    head += "</div>"
+
+    return (
+        '<div class="ph-script-panel">'
+        + head
+        + '<div class="ph-prop-metrics">' + "".join(cells) + "</div>"
+        + "</div>"
+    )
+
+
 def _h2h_block(row, sport: str) -> str:
     title = (
         '<div class="ph-h2h-title">Last meetings</div>'
@@ -338,6 +402,7 @@ def render_matchup_card(row, sport: str, market_row=None) -> None:
         + legend_html
         + stats_html
         + "</div>"
+        + _script_panel(row)
         + _h2h_block(row, sport)
         + lean_html
         + note_html
