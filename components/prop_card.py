@@ -61,6 +61,69 @@ _POLY_ICON = (
     '<path d="m3 13 9 5 9-5M3 18l9 5 9-5"/></svg>'
 )
 
+_SPLIT_ICON_PATHS = {
+    "bars": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    "house": '<path d="M4 11.5 12 4l8 7.5V20h-5.5v-6h-5v6H4z"/>',
+    "plane": '<path d="M2.5 12.5 21 4l-8.5 18.5-2.5-8-7.5-2z"/>',
+    "target": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    "repeat": (
+        '<path d="M17 3l3 3-3 3"/><path d="M20 6H7a4 4 0 0 0-4 4"/>'
+        '<path d="M7 21l-3-3 3-3"/><path d="M4 18h13a4 4 0 0 0 4-4"/>'
+    ),
+    "moon": '<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/>',
+    "sun": (
+        '<circle cx="12" cy="12" r="4"/>'
+        '<path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4'
+        'M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>'
+    ),
+    "dome": '<path d="M3 20V11a9 9 0 0 1 18 0v9"/><path d="M3 20h18"/>',
+    "calendar": (
+        '<rect x="3" y="5" width="18" height="16" rx="2"/>'
+        '<path d="M8 3v4M16 3v4M3 11h18"/>'
+    ),
+    "bolt": '<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>',
+    "shield": '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "history": (
+        '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/>'
+        '<path d="M12 8v5l3 2"/>'
+    ),
+    "users": (
+        '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/>'
+        '<path d="M16 5.5a3 3 0 0 1 0 5"/><path d="M18 14a5 5 0 0 1 3 4.5"/>'
+    ),
+    "star": '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>',
+}
+
+_SPLIT_ICON_KEYS = {
+    "home": "house",
+    "away": "plane",
+    "vs_opponent": "target",
+    "vs_opponent_career": "history",
+    "b2b": "repeat",
+    "short_week": "clock",
+    "bye_return": "repeat",
+    "rest_2plus": "moon",
+    "three_in_four": "calendar",
+    "dome": "dome",
+    "outdoor": "sun",
+    "divisional": "shield",
+    "blowout": "bolt",
+    "high_total": "bolt",
+    "close": "target",
+    "vs_weak_def": "shield",
+    "vs_strong_def": "shield",
+    "started": "clock",
+}
+
+
+def _split_icon(name: str) -> str:
+    path = _SPLIT_ICON_PATHS.get(name, _SPLIT_ICON_PATHS["star"])
+    return (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+        'stroke-linecap="round" stroke-linejoin="round">' + path + "</svg>"
+    )
+
 
 def _team_line(row) -> str:
     team = html.escape(str(row.get("team_abbr") or "").upper())
@@ -736,7 +799,7 @@ def _form_group(
         + "</div>"
     )
     if not box:
-        return body
+        return '<div class="ph-form-body">' + body + "</div>"
     return (
         '<div class="ph-group">'
         '<div class="ph-group-head">'
@@ -746,37 +809,144 @@ def _form_group(
     )
 
 
-def _split_stats(splits: list[dict], line) -> list[str]:
-    """Label-over-value readouts for the split export, one per situation."""
-    items: list[str] = []
-    for split in splits:
-        values = [coerce_float(value) for value in as_list(split.get("split_values"))]
-        values = [value for value in values if value is not None]
-        if not values:
-            continue
+def _split_icon_name(split: dict) -> str:
+    return _SPLIT_ICON_KEYS.get(safe_str(split.get("split_key")), "star")
 
-        label = safe_str(split.get("split_label")) or safe_str(split.get("split_key"))
-        average = fmt(split.get("avg_value"))
-        sub = f"avg {average}"
 
-        if line is None:
-            value, color = average, TEXT
+def _split_ratio(values: list[float], line) -> tuple[int, int, int]:
+    decided = [value for value in values if value != line]
+    over = sum(1 for value in decided if value > line)
+    return over, len(decided) - over, len(decided)
+
+
+def _split_avg_bits(split: dict, values: list[float], line) -> list[str]:
+    bits: list[str] = []
+    average = coerce_float(split.get("avg_value"))
+    if average is not None:
+        bits.append(f"Avg {average:.1f}")
+        if line is not None:
+            bits.append(f"{average - line:+.1f}")
+    n_games = coerce_float(split.get("n_games"))
+    if n_games is not None and int(n_games) > len(values):
+        bits.append(f"n {int(n_games)}")
+    return bits
+
+
+def _split_row(split: dict, line) -> str:
+    values = [coerce_float(value) for value in as_list(split.get("split_values"))]
+    values = [value for value in values if value is not None]
+    if not values:
+        return ""
+
+    label = safe_str(split.get("split_label")) or safe_str(split.get("split_key"))
+    pills = ""
+    if line is not None:
+        over, under, decided = _split_ratio(values, line)
+        if decided:
+            pills = (
+                f'<span class="ph-split-pill is-over"><b>O</b>{over}/{decided}</span>'
+                f'<span class="ph-split-pill is-under"><b>U</b>{under}/{decided}</span>'
+            )
+
+    return (
+        '<div class="ph-split-row">'
+        f'<span class="ph-split-icon">{_split_icon(_split_icon_name(split))}</span>'
+        '<div class="ph-split-body">'
+        f'<div class="ph-split-label">{html.escape(label)}</div>'
+        f'<div class="ph-split-sub">{html.escape(" · ".join(_split_avg_bits(split, values, line)))}</div>'
+        "</div>"
+        + (f'<div class="ph-split-pills">{pills}</div>' if pills else "")
+        + "</div>"
+    )
+
+
+def _mate_card(split: dict, line) -> str:
+    values = [coerce_float(value) for value in as_list(split.get("split_values"))]
+    values = [value for value in values if value is not None]
+    if not values:
+        return ""
+
+    label = safe_str(split.get("split_label")) or safe_str(split.get("split_key"))
+    average = coerce_float(split.get("avg_value"))
+
+    tone = "is-even"
+    if line is not None:
+        over, under, decided = _split_ratio(values, line)
+        if decided:
+            rate = over / decided
+            tone = "is-over" if rate >= 0.6 else "is-under" if rate <= 0.4 else "is-even"
+            value = f"{over}/{decided}"
         else:
-            decided = [value for value in values if value != line]
-            if not decided:
-                continue
-            hits = sum(1 for value in decided if value > line)
-            rate = hits / len(decided)
-            value = f"{hits}/{len(decided)}"
-            color = ACCENT if rate >= 0.6 else DANGER if rate <= 0.4 else TEXT
+            value = fmt(average)
+    else:
+        value = fmt(average)
 
-        n_games = coerce_float(split.get("n_games"))
-        if n_games is not None and int(n_games) > len(values):
-            sub += f" · n {int(n_games)}"
+    return (
+        '<div class="ph-mate">'
+        f'<div class="ph-mate-label">{html.escape(label)}</div>'
+        f'<div class="ph-mate-value {tone}">{html.escape(value)}</div>'
+        f'<div class="ph-mate-sub">{html.escape(" · ".join(_split_avg_bits(split, values, line)))}</div>'
+        "</div>"
+    )
 
-        items.append(_stat(html.escape(label), value, sub, color))
 
-    return items
+def _split_head(icon: str, title: str, sub: str, line) -> str:
+    meta = f"Line {fmt(line)}" if line is not None else ""
+    return (
+        '<div class="ph-panel-head">'
+        f'<span class="ph-panel-icon">{_split_icon(icon)}</span>'
+        '<div class="ph-panel-head-text">'
+        f'<span class="ph-panel-title">{html.escape(title)}</span>'
+        f'<span class="ph-panel-sub">{html.escape(sub)}</span>'
+        "</div>"
+        + (f'<span class="ph-panel-meta">{html.escape(meta)}</span>' if meta else "")
+        + "</div>"
+    )
+
+
+def _split_panel(row, line) -> str:
+    splits = _splits_for(row)
+    if not splits:
+        return ""
+
+    situation: list[dict] = []
+    teammates: list[dict] = []
+    for split in splits:
+        group = safe_str(split.get("split_group")) or "situation"
+        if group == "teammate":
+            teammates.append(split)
+        else:
+            situation.append(split)
+
+    panels = []
+
+    rows = [item for item in (_split_row(split, line) for split in situation) if item]
+    if rows:
+        panels.append(
+            '<div class="ph-panel ph-split-panel">'
+            + _split_head("bars", "Splits", "Over vs line", line)
+            + '<div class="ph-split-list">'
+            + "".join(rows)
+            + "</div>"
+            + '<div class="ph-panel-foot">O/U uses the most recent 10 games; avg and n '
+            "use the full split sample.</div>"
+            + "</div>"
+        )
+
+    cards = [item for item in (_mate_card(split, line) for split in teammates) if item]
+    if cards:
+        panels.append(
+            '<div class="ph-panel ph-split-panel">'
+            + _split_head("users", "With / without teammates", "Avg vs line", line)
+            + '<div class="ph-mate-grid">'
+            + "".join(cards)
+            + "</div>"
+            + '<div class="ph-panel-foot">Only games with the teammate on the active '
+            "list count; absences are box-score DNPs.</div>"
+            + "</div>"
+        )
+
+    return _groups_wrap(panels)
 
 
 def _context_metrics(
@@ -982,49 +1152,6 @@ def _context_metrics(
         _group("Rate profile", rate, wide=True),
     ]
     return _groups_wrap(groups)
-
-
-def _split_panel(row, line) -> str:
-    splits = _splits_for(row)
-    if not splits:
-        return ""
-
-    situation: list[dict] = []
-    teammates: list[dict] = []
-    for split in splits:
-        group = safe_str(split.get("split_group")) or "situation"
-        if group == "teammate":
-            teammates.append(split)
-        else:
-            situation.append(split)
-
-    def block(title: str, rows: list[dict], note: str) -> str:
-        items = _split_stats(rows, line)
-        if not items:
-            return ""
-        return _group(
-            title,
-            items,
-            meta=f"Line {fmt(line)}" if line is not None else "",
-            note=html.escape(note),
-        )
-
-    return _groups_wrap(
-        [
-            block(
-                "Splits · over vs line",
-                situation,
-                "n is the full sample; the value list is the most recent 10 games. "
-                "Small samples are noise.",
-            ),
-            block(
-                "With / without key teammates",
-                teammates,
-                "Only games where the teammate was on the active list count. "
-                "Absences are box-score DNPs, not guesses.",
-            ),
-        ]
-    )
 
 
 def render_prop_card(row) -> None:

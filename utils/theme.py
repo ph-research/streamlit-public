@@ -1947,9 +1947,27 @@ hr, div[data-testid="stDivider"] hr {
 [data-testid="stMarkdownContainer"]:has(> .ph-panel),
 [data-testid="stMarkdownContainer"]:has(> .ph-group),
 [data-testid="stMarkdownContainer"]:has(> .ph-groups),
+[data-testid="stMarkdownContainer"]:has(> .ph-form-body),
+[data-testid="stMarkdownContainer"]:has(> .ph-prop-chart),
+[data-testid="stMarkdownContainer"]:has(> .ph-group-grid),
 [data-testid="stMarkdownContainer"]:has(> .ph-prop-markets),
 [data-testid="stMarkdownContainer"]:has(> .ph-prop-books-wrap) {
     margin-bottom: 0;
+}
+/* Streamlit measures each element and can leave the container a few px short
+   of its content, which clips the bottom of the card (chart axis labels).
+   Let our static card blocks size themselves. */
+[data-testid="stElementContainer"]:has(.ph-form-body),
+[data-testid="stElementContainer"]:has(.ph-hero),
+[data-testid="stElementContainer"]:has(.ph-kpis),
+[data-testid="stElementContainer"]:has(.ph-panel),
+[data-testid="stElementContainer"]:has(.ph-group),
+[data-testid="stElementContainer"]:has(.ph-groups),
+[data-testid="stElementContainer"]:has(.ph-prop-card),
+[data-testid="stElementContainer"]:has(.ph-prop-markets),
+[data-testid="stElementContainer"]:has(.ph-prop-books-wrap) {
+    height: auto !important;
+    overflow: visible !important;
 }
 .ph-prop-chart-panel {
     position: relative;
@@ -2619,6 +2637,135 @@ hr, div[data-testid="stDivider"] hr {
     font-size: 11px;
     color: var(--ph-dim);
 }
+.ph-panel-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+.ph-panel-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ph-dim);
+}
+.ph-panel-foot {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #ffffff0f;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    line-height: 1.5;
+    color: var(--ph-dim);
+}
+
+/* Splits: one row per situation with over/under counts */
+.ph-split-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.ph-split-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    border: 1px solid #ffffff0d;
+    background: #ffffff05;
+}
+.ph-split-icon {
+    display: flex;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    color: var(--ph-info);
+}
+.ph-split-icon svg { width: 15px; height: 15px; }
+.ph-split-body { flex: 1; min-width: 0; }
+.ph-split-label {
+    font-family: var(--ph-sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ph-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ph-split-sub {
+    margin-top: 1px;
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px;
+    color: var(--ph-dim);
+}
+.ph-split-pills {
+    display: flex;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+.ph-split-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.ph-split-pill b { font-size: 8px; font-weight: 700; opacity: 0.85; }
+.ph-split-pill.is-over {
+    color: #7ef0a6;
+    background: #22c55e14;
+    border: 1px solid #22c55e4d;
+}
+.ph-split-pill.is-under {
+    color: #ff9b9b;
+    background: #ef444414;
+    border: 1px solid #ef44444d;
+}
+
+/* With / without teammates: 2x2 cards */
+.ph-mate-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+.ph-mate {
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid #ffffff12;
+    background: linear-gradient(150deg, #1b1b26 0%, #111119 75%);
+    box-shadow: inset 0 1px 0 #ffffff0c;
+}
+.ph-mate-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ph-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ph-mate-value {
+    margin-top: 3px;
+    font-family: var(--ph-sans);
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--ph-text);
+}
+.ph-mate-value.is-over { color: #7ef0a6; }
+.ph-mate-value.is-under { color: #ff9b9b; }
+.ph-mate-sub {
+    margin-top: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px;
+    color: var(--ph-dim);
+}
 
 /* Streamlit container used as the recent-form panel */
 [class*="st-key-pcpanel_form_"] {
@@ -2982,6 +3129,8 @@ hr, div[data-testid="stDivider"] hr {
 }
 @media (max-width: 700px) {
     .ph-groups { grid-template-columns: 1fr; }
+    .ph-mate-grid { grid-template-columns: 1fr; }
+    .ph-split-pill { padding: 3px 6px; font-size: 9.5px; }
     .ph-insight { flex-wrap: wrap; }
     .ph-insight-pill { margin-left: 27px; }
     .ph-hero-name { font-size: 20px; }
