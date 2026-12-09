@@ -14,6 +14,7 @@ from utils.errors import log_exception
 from utils.formatting import safe_str
 from utils.search import normalize, search
 from utils.theme import icon_markdown
+from utils.widgets import stable_segmented_control
 
 SPORT_OPTIONS = ["All", *SPORTS]
 
@@ -158,14 +159,12 @@ def render() -> None:
             label_visibility="collapsed",
         )
     with filter_col:
-        sport = st.segmented_control(
+        sport = stable_segmented_control(
             "sport_filter",
             options=SPORT_OPTIONS,
-            default=st.session_state.get("search_sport", "All"),
-            label_visibility="collapsed",
+            key="search_sport",
+            default="All",
         )
-    sport = sport or "All"
-    st.session_state["search_sport"] = sport
 
     try:
         index = load_all_search_index()

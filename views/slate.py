@@ -8,6 +8,7 @@ from config import LLM_NEWS_SPORTS, SPORTS
 from data.loaders import load_schedule, load_trends
 from utils.errors import log_exception
 from utils.theme import ACCENT, DIM, TEXT, inject_theme
+from utils.widgets import stable_segmented_control
 from views import explore
 
 
@@ -197,16 +198,15 @@ def render() -> None:
     inject_theme()
     _header()
 
-    default_sport = st.session_state.get("selected_sport", SPORTS[0])
-    sport = st.segmented_control(
+    # Stable key: feeding the selection back in as ``default`` changes the
+    # widget id every switch, which swallows the next click.
+    sport = stable_segmented_control(
         "sport_selector",
         options=SPORTS,
-        default=default_sport,
-        label_visibility="collapsed",
+        key="sport_selector",
+        default=SPORTS[0],
+        external_key="selected_sport",
     )
-    if sport is None:
-        sport = default_sport
-    st.session_state["selected_sport"] = sport
 
     labels = ["Slate", "Trends", "Screen"]
     # NBA/NFL use Telegram + AI; NHL is AI-only until a channel is added.
